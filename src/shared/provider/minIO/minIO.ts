@@ -1,18 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as Minio from 'minio';
+import { AppConfigService } from 'src/config/app.config.service';
 
 @Injectable()
 export class MinioService {
   private minioClient: Minio.Client;
   private readonly logger = new Logger(MinioService.name);
 
-  constructor() {
+  constructor(private readonly appConfig: AppConfigService) {
     this.minioClient = new Minio.Client({
-      endPoint: 'localhost',
-      port: 9000,
-      useSSL: false,
-      accessKey: 'admin',
-      secretKey: 'password123',
+      endPoint: this.appConfig.minio.endpoint,
+      port: this.appConfig.minio.port,
+      useSSL: this.appConfig.minio.useSSL,
+      accessKey: this.appConfig.minio.accessKey,
+      secretKey: this.appConfig.minio.secretKey,
     });
   }
 
