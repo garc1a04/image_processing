@@ -4,20 +4,23 @@ import { validationSchema } from './config/validation';
 import { ImageModule } from './modules/image/image.module';
 import { DatabaseModule } from './shared/database/database.module';
 import configuration from './config/configuration';
+import { AppConfigModule } from './config/app.config.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
-      load: [configuration],
+      expandVariables: true,
       validationSchema: validationSchema,
       validationOptions: {
         abortEarly: true,
-      }
+      },
+      load: [configuration],
     }),
-    ImageModule, 
-    DatabaseModule
-  ]
+    ImageModule,
+    DatabaseModule,
+    AppConfigModule,
+  ],
 })
 export class AppModule {}
