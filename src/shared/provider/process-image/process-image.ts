@@ -1,6 +1,6 @@
-import sharp from 'sharp';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { ImageTransformDTO } from 'src/Modules/DTO/image-transform.dto';
+import sharp from 'sharp';
+import { ImageTransformDTO } from 'src/modules/image/dto/image-transform.dto';
 
 @Injectable()
 export class SharpService {

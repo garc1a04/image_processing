@@ -1,0 +1,29 @@
+export interface SystemConfig {
+  port: number;
+  url: string;
+  url_docs: string;
+  env: string;
+}
+
+export interface MinioConfig {
+  endpoint: string;
+  port: number;
+  useSSL: boolean;
+  accessKey: string;
+  secretKey: string;
+  bucketName: string;
+}
+
+export interface postgresConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  database: string;
+}
+
+export interface Config {
+  system: SystemConfig;
+  minio: MinioConfig;
+  postgres: postgresConfig;
+}

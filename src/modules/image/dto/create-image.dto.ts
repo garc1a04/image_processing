@@ -6,5 +6,5 @@ export class FileUploadDto {
     format: 'binary',
     description: 'Foto',
   })
-  file: Express.Multer.File;
+  file!: Express.Multer.File;
 }

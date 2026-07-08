@@ -1,9 +1,9 @@
-import { Image } from 'src/Modules/image/entity/image.entity';
+import { Image } from 'src/modules/image/entity/image.entity';
 
 export class ResponseImageDTO {
-  id: number;
-  bucket_name: string;
-  file_name: string;
+  id!: number;
+  bucket_name!: string;
+  file_name!: string;
 
   static fromEntity(data: Image): ResponseImageDTO {
     const dto = new ResponseImageDTO();

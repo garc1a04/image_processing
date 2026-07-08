@@ -4,12 +4,9 @@ import {
   Get,
   Param,
   Post,
-  Query,
   Res,
-  UploadedFile,
-  UseInterceptors,
+  ServiceUnavailableException
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBody,
   ApiConsumes,
@@ -17,35 +14,15 @@ import {
   ApiParam,
   ApiResponse,
 } from '@nestjs/swagger';
-import { FileSizeValidationPipe } from 'src/shared/pipe/file-validation.pipe';
-import { FileUploadDto } from '../DTO/create-image.dto';
-import { ImageTransformDTO } from '../DTO/image-transform.dto';
-import { PaginationDTO } from '../DTO/pagination.dto';
-import { ImageService } from './image.service';
-import { ResponseImageDTO } from '../DTO/response/image-response.dto';
 import type { Response } from 'express';
-import { ResponseURLPresigned } from '../DTO/response/response-URL.dot';
+import { ImageTransformDTO } from './dto/image-transform.dto';
+import { ResponseURLPresigned } from './dto/response/response-URL.dto';
+import { ImageService } from './image.service';
 
 @Controller('images')
 export class ImageController {
+
   constructor(private readonly service: ImageService) {}
-  @Post()
-  @ApiOperation({
-    summary: 'Salva uma imagem',
-    description:
-      'Armazena a foto em um gerenciador de arquivos e responde com a URL assinada',
-  })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({ type: FileUploadDto })
-  @ApiResponse({ status: 200, description: 'Foto salva com sucesso.' })
-  @ApiResponse({ status: 400, description: 'Dados inválidos' })
-  @UseInterceptors(FileInterceptor('file'))
-  async createImage(
-    @UploadedFile(new FileSizeValidationPipe()) file: Express.Multer.File,
-  ): Promise<ResponseImageDTO> {
-    const result = await this.service.createImage(file);
-    return result;
-  }
 
   @Post('presigned')
   @ApiOperation({
@@ -85,29 +62,7 @@ export class ImageController {
     res.end(result.buffer);
   }
 
-  @Get('/:id')
-  @ApiOperation({
-    summary: 'Entrega a url assinada da foto',
-  })
-  @ApiParam({ name: 'id' })
-  @ApiResponse({ status: 200, description: 'Foto entregue com sucesso.' })
-  @ApiResponse({ status: 404, description: 'Foto não encontrada' })
-  async getImageByID(@Param('id') id: string): Promise<ResponseURLPresigned> {
-    const result = await this.service.getImageByID(id);
-    return result;
-  }
-
-  @Get('')
-  @ApiOperation({
-    summary: 'Entrega todos os dados armazenados no banco de dados',
-  })
-  @ApiResponse({ status: 200, description: 'Foto entregue com sucesso.' })
-  @ApiResponse({ status: 404, description: 'Foto não encontrada' })
-  async getImage(@Query() data: PaginationDTO): Promise<ResponseImageDTO[]> {
-    return await this.service.getImage(data);
-  }
-
-  @Get('download/:id')
+  @Get(':id/download')
   @ApiOperation({
     summary: 'baixa a foto baseada no id',
   })
@@ -126,5 +81,19 @@ export class ImageController {
     });
 
     res.end(data.buffer);
+  }
+
+  @Get(':id/object-url')
+  @ApiOperation({
+    summary: 'Pegar a URL do objeto (TODO)',
+  })
+  @ApiResponse({ status: 200, description: 'URL obtida com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Foto não encontrada' })
+  async getObjectUrlImage(
+    @Param('id') id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    //TODO implementar a lógica
+    throw new ServiceUnavailableException("Endpoint não implementado");
   }
 }

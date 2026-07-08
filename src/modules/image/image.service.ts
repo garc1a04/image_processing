@@ -1,12 +1,12 @@
 import { MinioService } from 'src/shared/provider/minIO/minIO';
-import { ImageTransformDTO } from '../DTO/image-transform.dto';
-import { PaginationDTO } from '../DTO/pagination.dto';
+import { ImageTransformDTO } from './dto/image-transform.dto';
+import { PaginationDTO } from './dto/pagination.dto';
 import { ImageRepository } from './image.repository';
 import { SharpService } from 'src/shared/provider/process-image/process-image';
-import { ResponseImageDTO } from '../DTO/response/image-response.dto';
+import { ResponseImageDTO } from './dto/response/image-response.dto';
 import { Inject, NotFoundException } from '@nestjs/common';
-import { ResponseImageDownload } from '../DTO/response-download.dto';
-import { ResponseURLPresigned } from '../DTO/response/response-URL.dot';
+import { ResponseImageDownload } from './dto/response-download.dto';
+import { ResponseURLPresigned } from './dto/response/response-URL.dto';
 
 export class ImageService {
   private readonly BUCKET_NAME = 'files';

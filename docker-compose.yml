@@ -3,7 +3,7 @@ version: '3.8'
 services:
   minio:
     image: minio/minio:latest
-    container_name: minio_storage
+    container_name: image_processing_storage
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -12,7 +12,21 @@ services:
       MINIO_ROOT_PASSWORD: "password123"
     command: server /data --console-address ":9001"
     volumes:
-      - minio_data:/data
+      - ./volumes/minio_data:/data
+
+  db:
+    image: postgres:17
+    container_name: image_processing_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: study
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./volumes/pgdata:/var/lib/postgresql/data
 
 volumes:
+  pgdata:
   minio_data:
