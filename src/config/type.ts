@@ -15,11 +15,14 @@ export interface MinioConfig {
 }
 
 export interface postgresConfig {
+  type: 'postgres' | 'mysql' | 'mariadb' | 'sqlite';
   host: string;
   port: number;
   username: string;
   password: string;
   database: string;
+  auto_load_entities: boolean;
+  synchronize: boolean;
 }
 
 export interface Config {
