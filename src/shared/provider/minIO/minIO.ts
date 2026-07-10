@@ -1,9 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import * as Minio from 'minio';
 import { AppConfigService } from 'src/config/app.config.service';
 
 @Injectable()
-export class MinioService {
+export class MinioService implements OnModuleInit {
   private minioClient: Minio.Client;
   private readonly logger = new Logger(MinioService.name);
 
@@ -17,50 +17,66 @@ export class MinioService {
     });
   }
 
-  async uploadArquivo(
-    bucketName: string,
-    fileName: string,
-    fileBuffer: Buffer,
-  ) {
-    console.log({ bucketName, fileName, fileBuffer });
-    const bucketExists = await this.minioClient.bucketExists(bucketName);
+  async onModuleInit() {
+    this.logger.log('Minio dependencies initialized');
+    try {
+      const exist = await this.minioClient.bucketExists(
+        this.appConfig.minio.bucket_name,
+      );
 
-    if (!bucketExists) {
-      await this.minioClient.makeBucket(bucketName, 'us-east-1');
-      this.logger.log(`Bucket '${bucketName}' criado com sucesso.`);
+      if (!exist) {
+        await this.minioClient.makeBucket(
+          this.appConfig.minio.bucket_name,
+          'us-east-1',
+        );
+      }
+
+      await this.setupBucketWebhook('arn:minio:sqs::primary:webhook');
+    } catch (err: any) {
+      this.logger.error(err.message);
+      throw err;
     }
-
-    await this.minioClient.putObject(bucketName, fileName, fileBuffer);
-    this.logger.log(`Arquivo '${fileName}' salvo no bucket '${bucketName}'.`);
-
-    return {
-      success: true,
-      bucket_name: bucketName,
-      file_name: fileName,
-      message: 'Upload concluído!',
-    };
   }
 
-  async postFileUrl(bucketName: string, fileName: string): Promise<string> {
-    return await this.minioClient.presignedUrl(
+  private async setupBucketWebhook(webhookARN: string) {
+    const queueConfig = new Minio.QueueConfig(webhookARN);
+    queueConfig.addEvent(Minio.ObjectCreatedAll);
+
+    const notificatoinConfig = new Minio.NotificationConfig();
+    notificatoinConfig.add(queueConfig);
+
+    await this.minioClient.setBucketNotification(
+      this.appConfig.minio.bucket_name,
+      notificatoinConfig,
+    );
+
+    this.logger.log('MinIO webhook configured successfully.');
+  }
+
+  async postFileUrl(fileName: string): Promise<string> {
+    const url = await this.minioClient.presignedUrl(
       'PUT',
-      bucketName,
+      this.appConfig.minio.bucket_name,
       fileName,
       60 * 5,
     );
+    return url;
   }
 
-  async getFileUrl(bucketName: string, fileName: string): Promise<string> {
+  async getFileUrl(fileName: string): Promise<string> {
     return await this.minioClient.presignedUrl(
       'GET',
-      bucketName,
+      this.appConfig.minio.bucket_name,
       fileName,
       60 * 5,
     );
   }
 
-  async getFileBuffer(bucketName: string, fileName: string): Promise<Buffer> {
-    const stream = await this.minioClient.getObject(bucketName, fileName);
+  async getFileBuffer(fileName: string): Promise<Buffer> {
+    const stream = await this.minioClient.getObject(
+      this.appConfig.minio.bucket_name,
+      fileName,
+    );
 
     return new Promise((resolve, reject) => {
       const chunks: any[] = [];

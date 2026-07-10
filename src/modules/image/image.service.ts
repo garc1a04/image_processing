@@ -9,36 +9,19 @@ import { ResponseImageDownload } from './dto/response-download.dto';
 import { ResponseURLPresigned } from './dto/response/response-URL.dto';
 
 export class ImageService {
-  private readonly BUCKET_NAME = 'files';
-
   constructor(
     @Inject(MinioService)
     private readonly providerFile: MinioService,
     @Inject(ImageRepository)
     private readonly repo: ImageRepository,
+    @Inject(SharpService)
     private readonly providerTransformation: SharpService,
   ) {}
 
-  async createImage(file: Express.Multer.File): Promise<ResponseImageDTO> {
-    const bucket = await this.providerFile.uploadArquivo(
-      this.BUCKET_NAME,
-      file.originalname,
-      file.buffer,
-    );
-
-    const result = await this.repo.create(
-      bucket.bucket_name,
-      bucket.file_name,
-      file.mimetype,
-    );
-    return ResponseImageDTO.fromEntity(result);
-  }
-
   async createImageURL(): Promise<ResponseURLPresigned> {
     const name = `image_${new Date().getMilliseconds()}`;
-    const bucket = await this.providerFile.postFileUrl(this.BUCKET_NAME, name);
-    await this.repo.create(this.BUCKET_NAME, name, '');
-    return { url: bucket };
+    const url = await this.providerFile.postFileUrl(name);
+    return ResponseURLPresigned.toEntity(url);
   }
 
   async transformeImage(
@@ -48,10 +31,7 @@ export class ImageService {
     const result = await this.repo.getByID(id);
     if (!result) throw new NotFoundException('Imagem não encontrada');
 
-    const bucket = await this.providerFile.getFileBuffer(
-      this.BUCKET_NAME,
-      result.file_name,
-    );
+    const bucket = await this.providerFile.getFileBuffer(result.file_name);
 
     const buffer = await this.providerTransformation.applyTransformations(
       bucket,
@@ -70,10 +50,7 @@ export class ImageService {
     const result = await this.repo.getByID(id);
     if (!result) throw new NotFoundException('Imagem não encontrada');
 
-    const bucket = await this.providerFile.getFileUrl(
-      this.BUCKET_NAME,
-      result.file_name,
-    );
+    const bucket = await this.providerFile.getFileUrl(result.file_name);
 
     return { url: bucket };
   }
@@ -87,10 +64,7 @@ export class ImageService {
     const result = await this.repo.getByID(id);
     if (!result) throw new NotFoundException('Imagem não encontrada');
 
-    const bucket = await this.providerFile.getFileBuffer(
-      this.BUCKET_NAME,
-      result.file_name,
-    );
+    const bucket = await this.providerFile.getFileBuffer(result.file_name);
 
     return {
       buffer: bucket,

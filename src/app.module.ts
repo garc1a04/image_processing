@@ -5,6 +5,7 @@ import { ImageModule } from './modules/image/image.module';
 import { DatabaseModule } from './shared/database/database.module';
 import configuration from './config/configuration';
 import { AppConfigModule } from './config/app.config.module';
+import { WebHookModule } from './modules/webhook/webhook.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AppConfigModule } from './config/app.config.module';
     ImageModule,
     DatabaseModule,
     AppConfigModule,
+    WebHookModule,
   ],
 })
 export class AppModule {}

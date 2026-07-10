@@ -11,6 +11,7 @@ export default () => ({
     useSSL: process.env.MINIO_USE_SSL === 'true',
     accessKey: process.env.MINIO_ACCESS_KEY,
     secretKey: process.env.MINIO_SECRET_KEY,
+    bucket_name: process.env.MINIO_BUCKET_NAME,
   },
   postgres: {
     type: process.env.DB_TYPE,

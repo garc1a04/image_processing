@@ -5,7 +5,7 @@ import {
   Param,
   Post,
   Res,
-  ServiceUnavailableException
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -21,7 +21,6 @@ import { ImageService } from './image.service';
 
 @Controller('images')
 export class ImageController {
-
   constructor(private readonly service: ImageService) {}
 
   @Post('presigned')
@@ -89,11 +88,11 @@ export class ImageController {
   })
   @ApiResponse({ status: 200, description: 'URL obtida com sucesso.' })
   @ApiResponse({ status: 404, description: 'Foto não encontrada' })
-  async getObjectUrlImage(
+  getObjectUrlImage(
     @Param('id') id: string,
     @Res() res: Response,
   ): Promise<void> {
     //TODO implementar a lógica
-    throw new ServiceUnavailableException("Endpoint não implementado");
+    throw new ServiceUnavailableException('Endpoint não implementado');
   }
 }

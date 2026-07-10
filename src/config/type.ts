@@ -11,7 +11,7 @@ export interface MinioConfig {
   useSSL: boolean;
   accessKey: string;
   secretKey: string;
-  bucketName: string;
+  bucket_name: string;
 }
 
 export interface postgresConfig {
