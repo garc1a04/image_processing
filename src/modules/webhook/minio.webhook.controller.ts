@@ -6,7 +6,7 @@ import {
   Logger,
   Post,
 } from '@nestjs/common';
-import { ApiProperty } from '@nestjs/swagger';
+import { PayloadDTO } from './dto/payload.webhook';
 import { MinIOWebhookService } from './minio.webhook.service';
 
 @Controller('webhooks')
@@ -15,13 +15,12 @@ export class MinioWebhookController {
 
   constructor(private readonly service: MinIOWebhookService) {}
 
-  @ApiProperty()
   @Post('minio')
   @HttpCode(HttpStatus.OK)
-  handleMinioEvent(@Body() payload) {
-    console.log(payload);
-    // await this.service.saveMetadada(PayloadDTO.toDTO(payload));
-    this.logger.log('MinioWebhook received data: ', payload);
+  async handleMinioEvent(@Body() payload) {
+    const payload_format = PayloadDTO.toDTO(payload);
+    await this.service.saveMetadada(payload_format);
+    this.logger.log('MinioWebhook received data: ', payload_format);
     return { success: true };
   }
 }

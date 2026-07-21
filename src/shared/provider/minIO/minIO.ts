@@ -63,6 +63,15 @@ export class MinioService implements OnModuleInit {
     return url;
   }
 
+  async getFileMetadada(fileName: string): Promise<Minio.BucketItemStat> {
+    const object = await this.minioClient.statObject(
+      this.appConfig.minio.bucket_name,
+      fileName,
+    );
+
+    return object;
+  }
+
   async getFileUrl(fileName: string): Promise<string> {
     return await this.minioClient.presignedUrl(
       'GET',
